@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>HCalarm Dashboard Prototype</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-s="offline">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</defs></svg>
+
+
+<div class="app">
+<aside class="side">
+<div class="brand"><div class="logo"><svg class="i"><use href="#shield"/></svg></div>HCalarm</div>
+<nav class="nav">
+<button data-go="home" class="on"><svg class="i"><use href="#home"/></svg>Home</button>
+<button data-go="log"><svg class="i"><use href="#list"/></svg>Event log</button>
+<button data-go="set"><svg class="i"><use href="#gear"/></svg>Settings</button>
+<button data-go="users" class="super-only"><svg class="i"><use href="#users"/></svg>Users</button>
+</nav>
+<div class="nav out"><button id="so1"><svg class="i"><use href="#out"/></svg>Sign out</button></div>
+</aside>
+
+<main class="main">
+<div class="banner"><svg class="i"><use href="#alert"/></svg><span>No heartbeat since 14:40. The alarm may not be working.</span></div>
+
+<section class="screen on" id="home">
+<div class="top"><div><h1>Home</h1><p class="sub" id="today"></p></div><span class="pill"><span class="dot" id="hbd"></span><span id="hbt">Online</span></span></div>
+<div class="grid">
+<div class="card hero span2" id="hero">
+<div class="ic"><svg class="i"><use id="hico" href="#lock"/></svg></div>
+<div class="big" id="hl">Armed</div><div class="meta" id="hm">Since 22:10</div>
+<button class="act" id="act"><i></i><span id="actt">Hold to disarm</span></button>
+<div class="hint" id="hint"></div>
+</div>
+<div class="card stat"><div class="chip"><svg class="i"><use href="#clock"/></svg></div><span class="sub">Last motion</span><span class="n" id="lm">-</span><span class="sub" id="lma"></span></div>
+<div class="card stat"><div class="chip"><svg class="i"><use href="#eye"/></svg></div><span class="sub">Detections today</span><span class="n" id="dt">0</span><span class="sub" id="dts"></span></div>
+<div class="card rows"><h2>System health</h2>
+<div class="row"><span class="l"><svg class="i"><use href="#eye"/></svg>Sensor</span><span id="sens" class="badge b-ac">Simulated</span></div>
+<div class="row"><span class="l"><svg class="i"><use href="#send"/></svg>Telegram</span><span id="tgs" class="badge b-ok">Delivered</span></div>
+<div class="row"><span class="l"><svg class="i"><use href="#wifi"/></svg>Wi-Fi</span><b id="wifi">-</b></div>
+<div class="row"><span class="l"><svg class="i"><use href="#gear"/></svg>CPU temp</span><b id="cpu">-</b></div>
+<div class="row"><span class="l"><svg class="i"><use href="#clock"/></svg>Uptime</span><b id="up">-</b></div></div>
+<div class="card"><h2>Recent events</h2><div id="recent"></div><button class="btn sec" style="margin-top:12px" data-go="log">View all events</button></div>
+</div>
+</section>
+
+<section class="screen" id="log">
+<div class="top"><div><h1>Event log</h1><p class="sub">Everything the system did and detected</p></div></div>
+<div class="bar"><div class="seg" id="rng"><button class="on">Today</button><button>7 days</button><button>All</button></div>
+<select id="typ" aria-label="Event type"><option value="">All events</option><option value="m">Motion only</option><option value="s">Arm and disarm</option></select></div>
+<div class="card" id="logl"></div>
+</section>
+
+<section class="screen" id="set">
+<div class="top"><div><h1>Settings</h1><p class="sub">Alarm behavior and account</p></div></div>
+<div class="grid">
+<div class="card admin-only"><h2>Alarm</h2>
+<div class="set"><div>Exit delay<small>Time to leave before arming</small></div><div class="step"><button data-v="ex" data-d="-5" aria-label="Decrease">−</button><span><span id="ex">30</span> s</span><button data-v="ex" data-d="5" aria-label="Increase">+</button></div></div>
+<div class="set"><div>Notification cooldown<small>Minimum gap between messages</small></div><div class="step"><button data-v="cd" data-d="-10" aria-label="Decrease">−</button><span><span id="cd">60</span> s</span><button data-v="cd" data-d="10" aria-label="Increase">+</button></div></div>
+<div class="set"><div>Telegram repeat interval<small>Resend while the alarm is active, 0 turns it off</small></div><div class="step"><button data-v="rp" data-d="-10" aria-label="Decrease">−</button><span><span id="rp">30</span> s</span><button data-v="rp" data-d="10" aria-label="Increase">+</button></div></div>
+<div class="set"><div>Maximum repeats<small>Stops sending after this many reminders</small></div><div class="step"><button data-v="rm" data-d="-1" aria-label="Decrease">−</button><span id="rm">5</span><button data-v="rm" data-d="1" aria-label="Increase">+</button></div></div>
+<div class="set"><div>Auto-arm schedule<small>Arm automatically each day</small></div><button class="tog" role="switch" aria-checked="false" id="tg" aria-label="Auto-arm schedule"></button></div>
+<div class="set"><div>From</div><input type="time" value="22:00"></div>
+<div class="set"><div>Until</div><input type="time" value="06:00"></div></div>
+<div class="card"><div class="admin-only"><h2>Testing</h2>
+<div class="set"><div>Send test notification<small>Checks the Telegram connection</small></div><button class="btn sec" id="tst">Send test</button></div>
+<div class="set"><div>Simulate motion<small>Shown only while no real sensor is connected</small></div><button class="btn sec" id="sim">Simulate</button></div>
+</div><h2 style="margin-top:22px">Account</h2>
+<div class="set"><div>Password</div><button class="btn sec" id="pw-open">Change password</button></div>
+<div class="set"><div>Session<small id="whoami"></small></div><button class="btn sec" id="so2">Sign out</button></div></div>
+</div>
+<div class="admin-only" style="margin-top:16px"><button class="btn" id="save">Save changes</button></div>
+<div class="card" id="alerts" style="margin-top:16px"><h2>Alarm alerts</h2>
+<p class="sub" style="margin:4px 0 6px">Siren, vibration and a flashing red screen on this device while the alarm is active. Works only while this page is open.</p>
+<div class="set"><div>Alerts on this device<small>Turn on with a tap so the browser allows sound and vibration</small></div><button class="tog" role="switch" aria-checked="false" id="al-on" aria-label="Alerts on this device"></button></div>
+<div class="set"><div>Test alert<small>Plays a short siren, vibration and red flash</small></div><button class="btn sec" id="al-test">Test</button></div>
+</div>
+<div class="card admin-only" id="logdata" style="margin-top:16px"><h2>Log data</h2>
+<p class="sub" style="margin:4px 0 6px">Choose which dates to export or delete. Deleted events cannot be recovered.</p>
+<div class="set"><div>All dates<small>Ignore the date range below</small></div><button class="tog" role="switch" aria-checked="false" id="ld-all" aria-label="All dates"></button></div>
+<div class="set"><div>From</div><input type="date" id="ld-from"></div>
+<div class="set"><div>To</div><input type="date" id="ld-to"></div>
+<div class="set"><div class="acts"><button class="btn sec" id="ld-exp">Export CSV</button><button class="btn dng" id="ld-clr">Clear logs…</button></div></div>
+</div>
+</section>
+<section class="screen super-only" id="users">
+<div class="top"><div><h1>Users</h1><p class="sub">Create accounts and manage who has access</p></div></div>
+<div class="grid">
+<div class="card"><h2>Add user</h2>
+<label class="sub" for="um-name">Username (3 to 20 letters, numbers or _)</label><input type="text" id="um-name" autocomplete="off" autocapitalize="none" maxlength="20">
+<label class="sub" for="um-role">Role</label><select id="um-role"><option value="member">Member (arm, disarm, view log)</option><option value="admin">Admin (also alarm settings and logs)</option></select>
+<p class="err" id="um-err"></p><button class="btn" id="um-add">Create account</button></div>
+<div class="card"><h2>Accounts</h2><div id="um-list"></div></div>
+</div>
+</section>
+</main>
+</div>
+
+<nav class="bottom">
+<button data-go="home" class="on"><svg class="i"><use href="#home"/></svg>Home</button>
+<button data-go="log"><svg class="i"><use href="#list"/></svg>Log</button>
+<button data-go="set"><svg class="i"><use href="#gear"/></svg>Settings</button>
+<button data-go="users" class="super-only"><svg class="i"><use href="#users"/></svg>Users</button>
+</nav>
+<div class="modal" id="md" hidden role="dialog" aria-modal="true" aria-labelledby="md-t"><div class="card mbox">
+<div class="chip bad"><svg class="i"><use href="#alert"/></svg></div>
+<h2 id="md-t">Delete these events?</h2><p id="md-p"></p>
+<div id="md-c" hidden><label class="sub" for="md-in">Type DELETE to confirm</label><input id="md-in" autocomplete="off"></div>
+<div class="macts"><button class="btn sec" id="md-x">Cancel</button><button class="btn sec" id="md-e">Export first</button><button class="btn dng" id="md-go">Delete</button></div>
+</div></div>
+<div class="alarmfx" id="fx" hidden role="alert"><div><h1>ALARM</h1><p id="fx-t"></p><button class="btn" id="fx-stop">Silence on this device</button></div></div>
+<div class="modal" id="pw-md" hidden role="dialog" aria-modal="true" aria-labelledby="pw-t"><div class="card mbox">
+<h2 id="pw-t">Change password</h2>
+<label class="sub" for="pw-cur">Current password</label><input type="password" id="pw-cur" autocomplete="current-password">
+<label class="sub" for="pw-new">New password (at least 12 characters)</label><input type="password" id="pw-new" autocomplete="new-password">
+<label class="sub" for="pw-new2">Repeat new password</label><input type="password" id="pw-new2" autocomplete="new-password">
+<p class="err" id="pw-err"></p>
+<div class="macts"><button class="btn sec" id="pw-x">Cancel</button><button class="btn" id="pw-go">Change password</button></div>
+</div></div>
+<div class="modal" id="um-md" hidden role="dialog" aria-modal="true" aria-labelledby="um-t"><div class="card mbox">
+<h2 id="um-t"></h2><div id="um-b"></div><div class="macts" id="um-a"></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
